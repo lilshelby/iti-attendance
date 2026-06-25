@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITI Digital Arts & Design — Attendance</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f4f8;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #1F3864;
+      color: #fff;
+      padding: 18px 24px 14px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: .3px;
+      line-height: 1.4;
+    }
+    header p {
+      font-size: .78rem;
+      opacity: .75;
+      margin-top: 4px;
+    }
+
+    /* ── Controls card ── */
+    .controls {
+      background: #fff;
+      margin: 16px 16px 0;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .controls label {
+      font-size: .75rem;
+      font-weight: 600;
+      color: #555;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .controls input[type="date"],
+    .controls select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1.5px solid #d0d7e3;
+      border-radius: 8px;
+      font-size: .88rem;
+      color: #1a1a2e;
+      background: #f8faff;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .controls input[type="date"]:focus,
+    .controls select:focus {
+      border-color: #2E75B6;
+    }
+
+    /* ── Quick actions ── */
+    .quick-bar {
+      margin: 10px 16px 0;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .quick-bar button {
+      flex: 1;
+      min-width: 120px;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+    }
+    .quick-bar button:active { transform: scale(.97); }
+    .btn-all-present {
+      background: #C6EFCE;
+      color: #00770A;
+    }
+    .btn-clear-all {
+      background: #e8ecf2;
+      color: #555;
+    }
+
+    /* ── Student cards ── */
+    .student-list {
+      padding: 12px 16px 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .student-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.07);
+      transition: box-shadow .2s;
+    }
+    .student-card.has-status {
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .student-name {
+      font-size: .85rem;
+      font-weight: 600;
+      margin-bottom: 9px;
+      color: #1F3864;
+    }
+    .student-num {
+      font-size: .72rem;
+      color: #aaa;
+      font-weight: 400;
+      margin-inline-end: 6px;
+    }
+    .status-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .status-btn {
+      flex: 1;
+      min-width: 56px;
+      padding: 7px 4px;
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      text-align: center;
+      background: #f5f5f5;
+      color: #666;
+    }
+    .status-btn:hover { filter: brightness(.94); }
+    .status-btn:active { transform: scale(.95); }
+
+    /* Active states */
+    .status-btn.active-حضور   { background: #C6EFCE; color: #00770A; border-color: #00770A; }
+    .status-btn.active-غياب   { background: #FFC7CE; color: #9C0006; border-color: #9C0006; }
+    .status-btn.active-تأخير  { background: #FFEB9C; color: #7D6608; border-color: #7D6608; }
+    .status-btn.active-محاضرة { background: #BDD7EE; color: #185FA5; border-color: #185FA5; }
+    .status-btn.active-عذر    { background: #D9EAD3; color: #276221; border-color: #276221; }
+
+    /* ── Submit bar ── */
+    .submit-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      padding: 12px 16px;
+      box-shadow: 0 -2px 12px rgba(0,0,0,.1);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .submit-counter {
+      font-size: .8rem;
+      color: #888;
+      white-space: nowrap;
+    }
+    .submit-counter span {
+      font-weight: 700;
+      color: #1F3864;
+    }
+    #submitBtn {
+      flex: 1;
+      padding: 13px;
+      background: #1F3864;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+    }
+    #submitBtn:hover  { background: #2E75B6; }
+    #submitBtn:active { transform: scale(.98); }
+    #submitBtn:disabled { background: #aaa; cursor: not-allowed; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      top: 20px; left: 50%; transform: translateX(-50%);
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: .88rem;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0,0,0,.18);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+    .toast.success { background: #C6EFCE; color: #00770A; }
+    .toast.error   { background: #FFC7CE; color: #9C0006; }
+    .toast.info    { background: #BDD7EE; color: #185FA5; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ITI Digital Arts &amp; Design<br>Full CG Intro — Attendance</h1>
+  <p>سجّل الحضور والغياب</p>
+</header>
+
+<div class="controls">
+  <div>
+    <label>📅 التاريخ</label>
+    <input type="date" id="dateInput" />
+  </div>
+  <div>
+    <label>🕐 الـ Meeting</label>
+    <select id="meetingInput">
+      <option value="Meeting 1">Meeting 1</option>
+      <option value="Meeting 2">Meeting 2</option>
+    </select>
+  </div>
+</div>
+
+<div class="quick-bar">
+  <button class="btn-all-present" onclick="setAll('حضور')">✅ الكل حضور</button>
+  <button class="btn-clear-all"   onclick="setAll('')">🔄 مسح الكل</button>
+</div>
+
+<div class="student-list" id="studentList"></div>
+
+<div class="submit-bar">
+  <div class="submit-counter"><span id="countDone">0</span>/18 تم تسجيلهم</div>
+  <button id="submitBtn" onclick="submitAttendance()">📤 إرسال الحضور</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzeGjUVNsU8SxQAub0bKHK7kxErmrWuZqwqgAIyPhXqweidcA3vQ-bmXsLxnNWX05Q/exec";
+
+  const STUDENTS = [
+    "Abdelrhman Mohamed Helmy Shokir",
+    "Ahmed Tharwat Shalaby",
+    "Beshoy Ramses Henry",
+    "Clara Gerges Fekry Metry",
+    "Eman Magdi Shehata",
+    "Fares Mohamed Abdallah",
+    "Habiba Ahmed El Sayed",
+    "Hosam Mohamed Ahmed Elsayed Ammar",
+    "Mohamed Atef Mahmoud",
+    "Mohamed Emad ElDin Mostafa",
+    "Mohamed Masoud Ibrahim",
+    "Mohamed Tamer Saeed Mohamed Hasaballah",
+    "Mohamed Wael Fathy Mohamed",
+    "Mostafa Ali Aborawash Mohamed",
+    "Mostafa Louai Ahmed",
+    "Nour Kadry Abdou Mohamed",
+    "Omar Khaled Mahmoud Elsayed",
+    "Youssef Taymour Abdelmoneim Elmaraghy"
+  ];
+
+  const STATUSES = ["حضور", "غياب", "تأخير", "محاضرة", "عذر"];
+  const studentStatus = {};
+
+  // Set today's date as default
+  const today = new Date();
+  const yyyy  = today.getFullYear();
+  const mm    = String(today.getMonth() + 1).padStart(2, '0');
+  const dd    = String(today.getDate()).padStart(2, '0');
+  document.getElementById('dateInput').value = `${yyyy}-${mm}-${dd}`;
+
+  // Build student cards
+  const list = document.getElementById('studentList');
+  STUDENTS.forEach((name, i) => {
+    studentStatus[name] = '';
+
+    const card = document.createElement('div');
+    card.className = 'student-card';
+    card.id = `card-${i}`;
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'student-name';
+    nameEl.innerHTML = `<span class="student-num">${i + 1}.</span>${name}`;
+    card.appendChild(nameEl);
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'status-btns';
+
+    STATUSES.forEach(status => {
+      const btn = document.createElement('button');
+      btn.className = 'status-btn';
+      btn.textContent = status;
+      btn.onclick = () => selectStatus(name, status, i);
+      btn.id = `btn-${i}-${status}`;
+      btnRow.appendChild(btn);
+    });
+
+    card.appendChild(btnRow);
+    list.appendChild(card);
+  });
+
+  function selectStatus(name, status, idx) {
+    // Toggle off if already selected
+    if (studentStatus[name] === status) {
+      studentStatus[name] = '';
+    } else {
+      studentStatus[name] = status;
+    }
+
+    // Update button visuals
+    STATUSES.forEach(s => {
+      const btn = document.getElementById(`btn-${idx}-${s}`);
+      btn.className = 'status-btn' + (studentStatus[name] === s ? ` active-${s}` : '');
+    });
+
+    // Update card style
+    const card = document.getElementById(`card-${idx}`);
+    card.classList.toggle('has-status', studentStatus[name] !== '');
+
+    updateCounter();
+  }
+
+  function setAll(status) {
+    STUDENTS.forEach((name, i) => {
+      studentStatus[name] = status;
+      STATUSES.forEach(s => {
+        const btn = document.getElementById(`btn-${i}-${s}`);
+        btn.className = 'status-btn' + (status === s ? ` active-${s}` : '');
+      });
+      document.getElementById(`card-${i}`).classList.toggle('has-status', status !== '');
+    });
+    updateCounter();
+  }
+
+  function updateCounter() {
+    const done = Object.values(studentStatus).filter(s => s !== '').length;
+    document.getElementById('countDone').textContent = done;
+  }
+
+  async function submitAttendance() {
+    const date    = document.getElementById('dateInput').value;
+    const meeting = document.getElementById('meetingInput').value;
+
+    if (!date) { showToast('اختار التاريخ الأول!', 'error'); return; }
+
+    const students = STUDENTS.map(name => ({
+      name,
+      status: studentStatus[name] || ''
+    }));
+
+    const filled = students.filter(s => s.status).length;
+    if (filled === 0) { showToast('سجّل حضور طالب واحد على الأقل', 'error'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ جاري الإرسال...';
+    showToast('جاري الإرسال...', 'info');
+
+    try {
+      const payload = JSON.stringify({ date, meeting, students });
+
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload
+      });
+
+      // no-cors returns opaque response — assume success if no throw
+      showToast(`✅ تم إرسال ${filled} طالب بنجاح!`, 'success');
+      setTimeout(() => setAll(''), 1500);
+
+    } catch (err) {
+      showToast('❌ في مشكلة في الاتصال — حاول تاني', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📤 إرسال الحضور';
+    }
+  }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent  = msg;
+    t.className    = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+</script>
+</body>
+</html>
